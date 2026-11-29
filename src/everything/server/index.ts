@@ -35,6 +35,7 @@ import {
 import { registerResources, readInstructions } from "../resources/index.js";
 import { registerPrompts } from "../prompts/index.js";
 import { EVENTS_EXTENSION, registerEventsExtension } from "./events.js";
+import { installGrantToolGate } from "./grant.js";
 import {
   guardTaskTools,
   registerTasksExtension,
@@ -179,6 +180,10 @@ export const createServer = (
       ),
     onCleanup: (fn) => cleanups.push(fn),
   };
+
+  // Shared Grant plumbing wraps tool registration before any tool is added,
+  // so protected tool calls in any transport/era get one human checkpoint.
+  installGrantToolGate(server);
 
   // A task tool refuses, with -32021, a client that has not declared what it
   // needs; this wraps the tools/call handler the first registration installs.
